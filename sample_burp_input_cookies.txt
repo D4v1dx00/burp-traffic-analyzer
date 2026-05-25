@@ -1,0 +1,84 @@
+GET /login HTTP/1.1
+Host: demo.local
+User-Agent: Mozilla/5.0
+Accept: text/html
+Cookie: tracking_id=trk_001; theme=dark
+
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Set-Cookie: session=abc123xyz; HttpOnly; Path=/
+Set-Cookie: csrftoken=csrf_login_001; Path=/
+X-Frame-Options: DENY
+
+POST /login HTTP/1.1
+Host: demo.local
+User-Agent: Mozilla/5.0
+Content-Type: application/x-www-form-urlencoded
+Cookie: session=abc123xyz; csrftoken=csrf_login_001
+Content-Length: 43
+
+username=alice&password=Password123%21
+
+HTTP/1.1 302 Found
+Location: /dashboard
+Set-Cookie: session=def456uvw; HttpOnly; Path=/
+Set-Cookie: auth_token=auth_001; HttpOnly; Path=/
+
+GET /dashboard HTTP/1.1
+Host: demo.local
+User-Agent: Mozilla/5.0
+Accept: text/html
+Cookie: session=def456uvw; auth_token=auth_001; theme=dark
+
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Set-Cookie: last_page=dashboard; Path=/
+Content-Security-Policy: default-src 'self'
+
+GET /api/profile?id=15 HTTP/1.1
+Host: demo.local
+User-Agent: Mozilla/5.0
+Accept: application/json
+Cookie: session=def456uvw; auth_token=auth_001
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+Set-Cookie: api_seen=true; Path=/
+
+{"id":15,"username":"alice","role":"user"}
+
+PATCH /api/profile/15 HTTP/1.1
+Host: demo.local
+User-Agent: Mozilla/5.0
+Content-Type: application/json
+Cookie: session=def456uvw; auth_token=auth_001; csrf_api=api_555
+Content-Length: 28
+
+{"bio":"updated from app"}
+
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+Set-Cookie: alert=csrf_missing; Path=/
+
+{"error":"invalid csrf token"}
+
+GET /admin HTTP/1.1
+Host: demo.local
+User-Agent: Mozilla/5.0
+Accept: text/html
+Cookie: session=def456uvw; auth_token=auth_001; role_hint=user
+
+HTTP/1.1 401 Unauthorized
+Content-Type: text/html; charset=utf-8
+Set-Cookie: redirect_to=/admin; Path=/
+X-Content-Type-Options: nosniff
+
+GET /logout HTTP/1.1
+Host: demo.local
+User-Agent: Mozilla/5.0
+Cookie: session=def456uvw; auth_token=auth_001
+
+HTTP/1.1 302 Found
+Location: /login
+Set-Cookie: session=deleted; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/
+Set-Cookie: auth_token=deleted; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/

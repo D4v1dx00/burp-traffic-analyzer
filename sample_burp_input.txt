@@ -1,0 +1,133 @@
+GET /login HTTP/1.1
+Host: app.local
+User-Agent: Mozilla/5.0
+Accept: text/html,application/xhtml+xml
+Connection: close
+
+HTTP/1.1 200 OK
+Date: Sat, 24 May 2026 12:00:00 GMT
+Server: nginx/1.18.0
+Content-Type: text/html; charset=utf-8
+Content-Length: 4120
+Set-Cookie: csrftoken=9f8e7d6c5b4a3210; Path=/; HttpOnly
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'self'
+
+<html>
+  <body>
+    <form method="POST" action="/login">
+      <input type="text" name="username">
+      <input type="password" name="password">
+      <input type="hidden" name="loginToken" value="84c6358bbf1bd8000b6b63ab1bd77c5e">
+    </form>
+  </body>
+</html>
+
+POST /login HTTP/1.1
+Host: app.local
+User-Agent: Mozilla/5.0
+Accept: text/html,application/xhtml+xml
+Content-Type: application/x-www-form-urlencoded
+Cookie: csrftoken=9f8e7d6c5b4a3210
+Connection: close
+Content-Length: 55
+
+username=alice&password=Password123!&loginToken=84c6358bbf1bd8000b6b63ab1bd77c5e
+
+HTTP/1.1 302 Found
+Date: Sat, 24 May 2026 12:00:02 GMT
+Server: nginx/1.18.0
+Location: /dashboard
+Set-Cookie: session=eyJ1c2VySWQiOjF9.abcd1234; Path=/; HttpOnly; Secure
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Content-Length: 0
+
+GET /dashboard HTTP/1.1
+Host: app.local
+User-Agent: Mozilla/5.0
+Accept: text/html,application/xhtml+xml
+Cookie: session=eyJ1c2VySWQiOjF9.abcd1234
+Connection: close
+
+HTTP/1.1 200 OK
+Date: Sat, 24 May 2026 12:00:03 GMT
+Server: nginx/1.18.0
+Content-Type: text/html; charset=utf-8
+Content-Length: 1870
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+
+<html><body><h1>Welcome Alice</h1></body></html>
+
+GET /about/2 HTTP/1.1
+Host: app.local
+User-Agent: Mozilla/5.0
+Accept: text/html,application/xhtml+xml
+Cookie: session=eyJ1c2VySWQiOjF9.abcd1234
+Connection: close
+
+HTTP/1.1 200 OK
+Date: Sat, 24 May 2026 12:00:04 GMT
+Server: nginx/1.18.0
+Content-Type: text/html; charset=utf-8
+Content-Length: 2230
+X-Frame-Options: DENY
+Content-Security-Policy: default-src 'self'
+
+<html><body><h1>About</h1><p>CEO profile</p></body></html>
+
+GET /api/users?id=5&debug=true HTTP/1.1
+Host: app.local
+User-Agent: Mozilla/5.0
+Accept: application/json
+Cookie: session=eyJ1c2VySWQiOjF9.abcd1234
+Connection: close
+
+HTTP/1.1 200 OK
+Date: Sat, 24 May 2026 12:00:05 GMT
+Server: nginx/1.18.0
+Content-Type: application/json
+Content-Length: 84
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+
+{"id":5,"username":"bob","role":"support","email":"bob@example.local"}
+
+PATCH /api/users/5 HTTP/1.1
+Host: app.local
+User-Agent: Mozilla/5.0
+Accept: application/json
+Content-Type: application/json
+Cookie: session=eyJ1c2VySWQiOjF9.abcd1234
+Connection: close
+Content-Length: 36
+
+{"role":"admin","note":"promoted"}
+
+HTTP/1.1 403 Forbidden
+Date: Sat, 24 May 2026 12:00:06 GMT
+Server: nginx/1.18.0
+Content-Type: application/json
+Content-Length: 43
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+
+{"error":"insufficient permissions"}
+
+GET /download?file=report.pdf HTTP/1.1
+Host: app.local
+User-Agent: Mozilla/5.0
+Accept: */*
+Cookie: session=eyJ1c2VySWQiOjF9.abcd1234
+Connection: close
+
+HTTP/1.1 404 Not Found
+Date: Sat, 24 May 2026 12:00:07 GMT
+Server: nginx/1.18.0
+Content-Type: text/plain; charset=utf-8
+Content-Length: 14
+
+File not found
